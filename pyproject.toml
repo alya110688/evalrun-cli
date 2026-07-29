@@ -1,0 +1,9 @@
+[project]
+name = "evalrun-cli"
+version = "0.1.0"
+description = "Prompt case runner with exact-match scoring and a sqlite run store"
+requires-python = ">=3.10"
+authors = [{ name = "Hana Kobayashi" }]
+
+[project.scripts]
+evalrun = "evalrun.cli:main"
