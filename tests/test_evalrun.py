@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from evalrun import cli
-from evalrun.cases import CaseError, StubModel, parse_cases
+from evalrun.cases import CaseError, StubModel, load_cases, parse_cases
 from evalrun.scoring import exact, get_scorer, normalized
 from evalrun.store import connect, finish_run, recent_runs, record_result, results_for_run, start_run
 
@@ -40,6 +40,10 @@ class ParseCasesTest(unittest.TestCase):
         with self.assertRaises(CaseError):
             parse_cases("[meta]\nname = demo\n")
 
+    def test_load_cases_missing_path(self):
+        with self.assertRaises(CaseError):
+            load_cases("/nonexistent/cases.ini")
+
 
 class StubModelTest(unittest.TestCase):
     def test_echo_collapses_whitespace(self):
@@ -49,6 +53,10 @@ class StubModelTest(unittest.TestCase):
     def test_upper_mode(self):
         case = parse_cases("[a]\nprompt = say hello\nexpected = SAY HELLO\n")[0]
         self.assertEqual(StubModel("upper").respond(case), "SAY HELLO")
+
+    def test_empty_mode_returns_blank(self):
+        case = parse_cases("[a]\nprompt = say hello\nexpected = hello\n")[0]
+        self.assertEqual(StubModel("empty").respond(case), "")
 
     def test_pinned_reply_wins(self):
         case = parse_cases("[a]\nprompt = say hello\nexpected = hey\nstub = hey\n")[0]
